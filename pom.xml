@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+  <modelVersion>4.0.0</modelVersion>
+
+  <groupId>com.example</groupId>
+  <artifactId>auto-desktop-ui-flaui</artifactId>
+  <version>1.0.0-SNAPSHOT</version>
+  <packaging>pom</packaging>
+  <name>Auto Desktop UI (FlaUI + NUnit)</name>
+  <description>
+    Polyglot build: Maven orchestrates UI test execution. Java Surefire/Failsafe run JUnit;
+    for .NET, exec-maven-plugin invokes dotnet test (same phase as Surefire: test).
+  </description>
+
+  <properties>
+    <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+    <dotnet.executable>dotnet</dotnet.executable>
+    <dotnet.test.project>${project.basedir}/tests/Calculator.UiTests/Calculator.UiTests.csproj</dotnet.test.project>
+    <dotnet.configuration>Release</dotnet.configuration>
+    <maven.test.skip>false</maven.test.skip>
+  </properties>
+
+  <build>
+    <plugins>
+      <!-- Surefire equivalent for NUnit: run during `test` phase -->
+      <plugin>
+        <groupId>org.codehaus.mojo</groupId>
+        <artifactId>exec-maven-plugin</artifactId>
+        <version>3.5.0</version>
+        <executions>
+          <execution>
+            <id>nunit-ui-tests</id>
+            <phase>test</phase>
+            <goals>
+              <goal>exec</goal>
+            </goals>
+            <configuration>
+              <executable>${dotnet.executable}</executable>
+              <workingDirectory>${project.basedir}</workingDirectory>
+              <skip>${maven.test.skip}</skip>
+              <arguments>
+                <argument>test</argument>
+                <argument>${dotnet.test.project}</argument>
+                <argument>--configuration</argument>
+                <argument>${dotnet.configuration}</argument>
+                <argument>--verbosity</argument>
+                <argument>minimal</argument>
+              </arguments>
+            </configuration>
+          </execution>
+        </executions>
+      </plugin>
+
+      <!-- Disable default Surefire: there are no JUnit tests in this POM -->
+      <plugin>
+        <groupId>org.apache.maven.plugins</groupId>
+        <artifactId>maven-surefire-plugin</artifactId>
+        <version>3.5.2</version>
+        <configuration>
+          <skip>true</skip>
+        </configuration>
+      </plugin>
+    </plugins>
+  </build>
+</project>
